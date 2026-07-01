@@ -13,6 +13,7 @@ from matplotlib.patches import FancyBboxPatch, Circle, Ellipse, FancyArrowPatch
 from matplotlib.colors import LinearSegmentedColormap
 import matplotlib.colors as mcolors
 import networkx as nx
+import os
 import warnings, re, time
 from itertools import combinations
 
@@ -475,9 +476,10 @@ def _add_significance_bracket(ax, x1, x2, y, p_val, h=0.015):
 
 class ThreeGroupAnalyzer:
 
-    def __init__(self, f):
-        self.file = f
-        self.df = None; self.gc = None; self.groups = []
+    def __init__(self, df):
+        self.df = df
+        self.file = None
+        self.gc = None; self.groups = []
         self.npg = {}; self.bm = None; self.bs = None
         self.pdf = None; self.pperms = {}; self.patient_ranks = {}
         self.rb = {}; self.gr = {}; self.gnet = {}
@@ -495,7 +497,6 @@ class ThreeGroupAnalyzer:
         print("  核心指标: Kendall τ | Footrule | Cayley | TCI | n_cyc | Sign")
         print(f"  PuLP: {'✓ ILP可用' if HAS_PULP else '✗ 降级为贪心'}")
         print("=" * 72)
-        self.df = pd.read_excel(self.file, sheet_name='Sheet1')
         self.df['疗效组'] = self.df['疗效组'].map(MERGE_MAP)
         print("\n  [INFO] δAF=20 和 δAF=10 合并为 '有效组'")
         ex = set(self.df['疗效组'].unique())
@@ -2523,5 +2524,7 @@ class ThreeGroupAnalyzer:
                   f"5%={r['p5']:.4f}  95%={r['p95']:.4f}")
 
 if __name__ == "__main__":
-    F = r"D:\wangxiao\wang\群论\原始数据_整理后_准确匹配.xlsx"
-    ThreeGroupAnalyzer(F).run()
+    script_dir = os.path.dirname(os.path.abspath(__file__))
+    file_path = os.path.join(script_dir, "Expression_Matrix_39genes_37patients.txt")
+    df = pd.read_csv(file_path, sep='\t')
+    ThreeGroupAnalyzer(df).run()
